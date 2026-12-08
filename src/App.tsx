@@ -303,14 +303,17 @@ export default function App() {
   };
 
   const handleResetAdjustment = () => {
-    setCustomers(prev =>
-      prev.map(c =>
-        c.id === activeCustomerId
-          ? { ...c, adjustments: { ...c.adjustments, [billType]: 0 } }
-          : c
-      )
-    );
-    showToast("Adjustment cleared");
+    setAdjustmentInput('');
+    if (currentAdjustment !== 0) {
+      setCustomers(prev =>
+        prev.map(c =>
+          c.id === activeCustomerId
+            ? { ...c, adjustments: { ...c.adjustments, [billType]: 0 } }
+            : c
+        )
+      );
+      showToast("Add/Less cleared");
+    }
   };
 
   const handleAdd = (e?: React.FormEvent) => {
@@ -854,13 +857,13 @@ export default function App() {
           </button>
         </div>
 
-        {/* TOUCHBOX PRICES, INLINE ADD/LESS & MODES */}
-        <div className="bg-slate-800 p-2 shrink-0 border-b border-slate-700 shadow-md flex flex-col gap-2">
+        {/* TOUCHBOX PRICES (ORIGINAL MUSCLE-MEMORY LAYOUT) + INLINE ADD/LESS */}
+        <div className="bg-slate-800 p-3 shrink-0 border-b border-slate-700 shadow-md flex flex-col gap-2.5">
           <div>
-            <label className="text-[9px] text-slate-400 font-bold mb-1 flex items-center gap-1 uppercase tracking-wider">
-              <FaTags /> {billType} RATES
+            <label className="text-[10px] text-slate-400 font-bold mb-2 flex items-center gap-1 uppercase tracking-wider">
+              <FaTags /> {billType} PRICE & CATEGORY
             </label>
-            <div className="flex flex-wrap gap-1.5 items-stretch">
+            <div className="flex flex-wrap gap-2 items-stretch">
               {allOrderedRates.map((item, i) => {
                 const isSelected = (category === item.cat && tierIndex === item.idx);
                 return (
@@ -874,67 +877,66 @@ export default function App() {
                         setMode('Normal');
                       }
                     }}
-                    className={`px-2.5 py-1 rounded-lg font-bold text-xs border-2 transition-all flex flex-col items-center justify-center min-w-[54px] ${getCatStyles(item.cat, isSelected)}`}
+                    className={`px-3 py-1.5 rounded-lg font-bold text-sm border-2 transition-all flex flex-col items-center justify-center min-w-[64px] ${getCatStyles(item.cat, isSelected)}`}
                   >
                     ₹{item.rate.toFixed(1)}
-                    <span className={`block text-[8px] ${isSelected ? 'opacity-100 font-black' : 'opacity-60'}`}>{item.cat}</span>
+                    <span className={`block text-[9px] ${isSelected ? 'opacity-100 font-black' : 'opacity-60'}`}>{item.cat}</span>
                   </button>
                 );
               })}
 
-              {/* INLINE ADD / LESS BOX (Sits next to ₹98 in the empty space) */}
-              <div className="flex-1 min-w-[130px] bg-slate-900 border border-slate-700 rounded-lg p-1 flex items-center gap-1">
+              {/* COMPACT INPUT + BIG ADD / LESS + CLEAR BUTTONS */}
+              <div className="flex-1 min-w-[175px] bg-slate-900 border border-slate-700 rounded-lg p-1 flex items-stretch gap-1">
                 <input
                   type="number"
                   step="any"
-                  placeholder="± ₹"
+                  placeholder="₹"
                   value={adjustmentInput}
                   onChange={(e) => setAdjustmentInput(e.target.value)}
-                  className="flex-1 min-w-[44px] w-full bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-xs font-bold text-slate-100 outline-none focus:border-blue-500 text-center"
+                  className="w-14 shrink-0 bg-slate-800 border border-slate-600 rounded px-1 py-1 text-sm font-bold text-slate-100 outline-none focus:border-blue-500 text-center"
                 />
                 <button
                   type="button"
                   onClick={() => handleApplyAdjustment(1)}
                   disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
                   title="Add to Bill"
-                  className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-2 py-1.5 rounded text-[11px] font-bold flex items-center justify-center transition shrink-0"
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-2.5 py-1.5 rounded text-sm font-bold flex items-center justify-center transition"
                 >
-                  <FaPlus size={9} />
+                  <FaPlus size={13} />
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyAdjustment(-1)}
                   disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
                   title="Less from Bill"
-                  className="bg-rose-600 hover:bg-rose-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-2 py-1.5 rounded text-[11px] font-bold flex items-center justify-center transition shrink-0"
+                  className="flex-1 bg-rose-600 hover:bg-rose-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-2.5 py-1.5 rounded text-sm font-bold flex items-center justify-center transition"
                 >
-                  <FaMinus size={9} />
+                  <FaMinus size={13} />
                 </button>
-                {currentAdjustment !== 0 && (
-                  <button
-                    type="button"
-                    onClick={handleResetAdjustment}
-                    title="Reset adjustment to 0"
-                    className="bg-slate-700 hover:bg-slate-600 text-slate-300 px-1.5 py-1.5 rounded text-[10px] font-bold transition shrink-0"
-                  >
-                    <FaTimes size={9} />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleResetAdjustment}
+                  disabled={!adjustmentInput && currentAdjustment === 0}
+                  title="Clear Add/Less"
+                  className="bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-slate-200 px-2 py-1.5 rounded text-[11px] font-bold flex items-center justify-center transition shrink-0"
+                >
+                  CLR
+                </button>
               </div>
             </div>
           </div>
 
           <div>
-            <label className="text-[9px] text-slate-400 font-bold mb-1 flex items-center gap-1 uppercase tracking-wider">
-              <FaBoxOpen /> MODE
+            <label className="text-[10px] text-slate-400 font-bold mb-1.5 flex items-center gap-1 uppercase tracking-wider">
+              <FaBoxOpen /> SELECT MODE
             </label>
-            <div className="flex gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar">
+            <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
               {getAvailableModes().map(m => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-all border shadow-sm ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all border shadow-sm ${
                     mode === m
                       ? 'bg-blue-600 text-white border-blue-400'
                       : 'bg-slate-900 text-slate-400 border-slate-700 hover:bg-slate-700 hover:text-slate-200'
@@ -948,7 +950,7 @@ export default function App() {
         </div>
 
         {/* INPUT AREA */}
-        <div className="bg-slate-800 px-2 py-2 shrink-0 shadow-md border-b border-slate-700">
+        <div className="bg-slate-800 px-2.5 py-2 shrink-0 shadow-md border-b border-slate-700">
           <form onSubmit={handleAdd} className="flex gap-1.5 items-stretch h-10">
             <div className="flex-1 flex items-stretch bg-slate-900 border border-slate-600 rounded-lg shadow-inner overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
               <button
