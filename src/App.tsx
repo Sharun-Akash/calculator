@@ -227,6 +227,9 @@ export default function App() {
     }))
   );
 
+  const firstRowRates = allOrderedRates.slice(0, 5);
+  const secondRowRates = allOrderedRates.slice(5);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 3000);
@@ -857,64 +860,89 @@ export default function App() {
           </button>
         </div>
 
-        {/* TOUCHBOX PRICES + SELECT MODE BESIDE ADD/SUB */}
-        <div className="bg-slate-800 p-3 shrink-0 border-b border-slate-700 shadow-md flex flex-col gap-2.5">
-          {/* PRICE & CATEGORY BUTTONS (ORIGINAL MUSCLE-MEMORY LAYOUT) */}
-          <div>
-            <label className="text-[10px] text-slate-400 font-bold mb-2 flex items-center gap-1 uppercase tracking-wider">
-              <FaTags /> {billType} PRICE & CATEGORY
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {allOrderedRates.map((item, i) => {
-                const isSelected = (category === item.cat && tierIndex === item.idx);
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => {
-                      setCategory(item.cat);
-                      setTierIndex(item.idx);
-                      if (!getAvailableModes(item.cat).includes(mode)) {
-                        setMode('Normal');
-                      }
-                    }}
-                    className={`px-3 py-1.5 rounded-lg font-bold text-sm border-2 transition-all flex flex-col items-center justify-center min-w-[64px] ${getCatStyles(item.cat, isSelected)}`}
-                  >
-                    ₹{item.rate.toFixed(1)}
-                    <span className={`block text-[9px] ${isSelected ? 'opacity-100 font-black' : 'opacity-60'}`}>{item.cat}</span>
-                  </button>
-                );
-              })}
-            </div>
+        {/* TOUCHBOX PRICES (5 + 4 MUSCLE-MEMORY) + ADD/SUB PULLED UP TO FILL GAP BESIDE ₹98 */}
+        <div className="bg-slate-800 p-2.5 shrink-0 border-b border-slate-700 shadow-md flex flex-col gap-2">
+          <label className="text-[10px] text-slate-400 font-bold flex items-center gap-1 uppercase tracking-wider">
+            <FaTags /> {billType} PRICE & CATEGORY
+          </label>
+
+          {/* ROW 1: FIRST 5 PRICES (11, 11.5, 10, 22, 28) */}
+          <div className="flex gap-1.5 sm:gap-2">
+            {firstRowRates.map((item, i) => {
+              const isSelected = (category === item.cat && tierIndex === item.idx);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => {
+                    setCategory(item.cat);
+                    setTierIndex(item.idx);
+                    if (!getAvailableModes(item.cat).includes(mode)) {
+                      setMode('Normal');
+                    }
+                  }}
+                  className={`px-2 py-1.5 rounded-lg font-bold text-sm border-2 transition-all flex flex-col items-center justify-center w-[62px] sm:w-[64px] shrink-0 ${getCatStyles(item.cat, isSelected)}`}
+                >
+                  ₹{item.rate.toFixed(1)}
+                  <span className={`block text-[9px] ${isSelected ? 'opacity-100 font-black' : 'opacity-60'}`}>{item.cat}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* SELECT MODE (LEFT) BESIDE ADD/SUB (RIGHT) — BELOW 55 TO 98 PRICES */}
-          <div className="flex gap-2 items-stretch">
-            {/* SELECT MODE */}
-            <div className="flex-1 bg-slate-900/60 border border-slate-700 rounded-lg p-2 flex flex-col">
-              <label className="text-[10px] text-slate-400 font-bold mb-1.5 flex items-center gap-1 uppercase tracking-wider">
-                <FaBoxOpen /> SELECT MODE
-              </label>
-              <div className="flex flex-wrap gap-1.5 content-start">
-                {getAvailableModes().map(m => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setMode(m)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all border shadow-sm ${
-                      mode === m
-                        ? 'bg-blue-600 text-white border-blue-400'
-                        : 'bg-slate-900 text-slate-400 border-slate-700 hover:bg-slate-700 hover:text-slate-200'
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
+          {/* ROW 2 + SELECT MODE (LEFT) | ADD/SUB PULLED UP NEXT TO ₹98 (RIGHT) */}
+          <div className="flex gap-1.5 sm:gap-2 items-stretch">
+            {/* LEFT COLUMN: 55, 18, 49, 98 + SELECT MODE BELOW */}
+            <div className="flex flex-col gap-2 shrink-0">
+              <div className="flex gap-1.5 sm:gap-2">
+                {secondRowRates.map((item, i) => {
+                  const isSelected = (category === item.cat && tierIndex === item.idx);
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        setCategory(item.cat);
+                        setTierIndex(item.idx);
+                        if (!getAvailableModes(item.cat).includes(mode)) {
+                          setMode('Normal');
+                        }
+                      }}
+                      className={`px-2 py-1.5 rounded-lg font-bold text-sm border-2 transition-all flex flex-col items-center justify-center w-[62px] sm:w-[64px] shrink-0 ${getCatStyles(item.cat, isSelected)}`}
+                    >
+                      ₹{item.rate.toFixed(1)}
+                      <span className={`block text-[9px] ${isSelected ? 'opacity-100 font-black' : 'opacity-60'}`}>{item.cat}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* SELECT MODE BOX DIRECTLY BELOW 55 TO 98 */}
+              <div className="flex-1 bg-slate-900/60 border border-slate-700 rounded-lg p-2 flex flex-col">
+                <label className="text-[10px] text-slate-400 font-bold mb-1.5 flex items-center gap-1 uppercase tracking-wider">
+                  <FaBoxOpen /> SELECT MODE
+                </label>
+                <div className="flex flex-wrap gap-1.5 content-start">
+                  {getAvailableModes().map(m => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setMode(m)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all border shadow-sm ${
+                        mode === m
+                          ? 'bg-blue-600 text-white border-blue-400'
+                          : 'bg-slate-900 text-slate-400 border-slate-700 hover:bg-slate-700 hover:text-slate-200'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* STACKED ADD / SUB BOX */}
-            <div className="w-[140px] shrink-0 bg-slate-900 border border-slate-700 rounded-lg p-1.5 flex flex-col gap-1.5">
+            {/* RIGHT COLUMN: STACKED ADD / SUB BOX FILLING GAP NEXT TO ₹98 */}
+            <div className="flex-1 min-w-[100px] bg-slate-900 border border-slate-700 rounded-lg p-1.5 flex flex-col gap-1.5">
               <div className="flex gap-1">
                 <input
                   type="number"
@@ -922,14 +950,14 @@ export default function App() {
                   placeholder="₹"
                   value={adjustmentInput}
                   onChange={(e) => setAdjustmentInput(e.target.value)}
-                  className="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-sm font-bold text-slate-100 outline-none focus:border-blue-500 text-center"
+                  className="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded px-1 py-1 text-sm font-bold text-slate-100 outline-none focus:border-blue-500 text-center"
                 />
                 <button
                   type="button"
                   onClick={handleResetAdjustment}
                   disabled={!adjustmentInput && currentAdjustment === 0}
                   title="Clear Add/Sub"
-                  className="bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-slate-200 px-2 py-1 rounded text-[11px] font-bold transition shrink-0"
+                  className="bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-slate-200 px-1.5 py-1 rounded text-[10px] font-bold transition shrink-0"
                 >
                   CLR
                 </button>
@@ -939,7 +967,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleApplyAdjustment(1)}
                 disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white py-1.5 rounded text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                className="flex-1 w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white py-2 rounded text-xs font-bold flex items-center justify-center gap-1 transition"
               >
                 <FaPlus size={12} /> ADD
               </button>
@@ -948,7 +976,7 @@ export default function App() {
                 type="button"
                 onClick={() => handleApplyAdjustment(-1)}
                 disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
-                className="w-full bg-rose-600 hover:bg-rose-500 disabled:bg-slate-700 disabled:text-slate-500 text-white py-1.5 rounded text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                className="flex-1 w-full bg-rose-600 hover:bg-rose-500 disabled:bg-slate-700 disabled:text-slate-500 text-white py-2 rounded text-xs font-bold flex items-center justify-center gap-1 transition"
               >
                 <FaMinus size={12} /> SUB
               </button>
@@ -956,9 +984,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* INPUT AREA */}
+        {/* INPUT AREA (LONGER ADD BUTTON) */}
         <div className="bg-slate-800 px-2.5 py-2 shrink-0 shadow-md border-b border-slate-700">
-          <form onSubmit={handleAdd} className="flex gap-1.5 items-stretch h-10">
+          <form onSubmit={handleAdd} className="flex gap-2 items-stretch h-11">
             <div className="flex-1 flex items-stretch bg-slate-900 border border-slate-600 rounded-lg shadow-inner overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
               <button
                 type="button"
@@ -971,7 +999,7 @@ export default function App() {
               <input
                 ref={inputRef}
                 type="number"
-                className="flex-1 w-full text-lg bg-transparent text-center font-bold text-slate-100 outline-none"
+                className="flex-1 w-full min-w-0 text-lg bg-transparent text-center font-bold text-slate-100 outline-none"
                 placeholder="0"
                 value={currentQty === 0 ? '' : currentQty}
                 onChange={(e) => setCurrentQty(parseInt(e.target.value) || 0)}
@@ -989,11 +1017,11 @@ export default function App() {
             <button
               type="submit"
               disabled={currentQty === 0}
-              className={`px-4 rounded-lg text-sm font-bold shadow-md transition flex items-center ${
+              className={`min-w-[140px] sm:min-w-[155px] px-6 rounded-lg text-base font-bold shadow-md transition flex items-center justify-center shrink-0 ${
                 currentQty > 0 ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-slate-700 text-slate-400 opacity-70'
               }`}
             >
-              <FaPlus className="mr-1" size={11} /> ADD
+              <FaPlus className="mr-1.5" size={13} /> ADD
             </button>
           </form>
         </div>
