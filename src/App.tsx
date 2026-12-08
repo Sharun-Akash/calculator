@@ -857,13 +857,14 @@ export default function App() {
           </button>
         </div>
 
-        {/* TOUCHBOX PRICES (ORIGINAL MUSCLE-MEMORY LAYOUT) + INLINE ADD/LESS */}
+        {/* TOUCHBOX PRICES + SELECT MODE BESIDE ADD/SUB */}
         <div className="bg-slate-800 p-3 shrink-0 border-b border-slate-700 shadow-md flex flex-col gap-2.5">
+          {/* PRICE & CATEGORY BUTTONS (ORIGINAL MUSCLE-MEMORY LAYOUT) */}
           <div>
             <label className="text-[10px] text-slate-400 font-bold mb-2 flex items-center gap-1 uppercase tracking-wider">
               <FaTags /> {billType} PRICE & CATEGORY
             </label>
-            <div className="flex flex-wrap gap-2 items-stretch">
+            <div className="flex flex-wrap gap-2">
               {allOrderedRates.map((item, i) => {
                 const isSelected = (category === item.cat && tierIndex === item.idx);
                 return (
@@ -884,67 +885,73 @@ export default function App() {
                   </button>
                 );
               })}
+            </div>
+          </div>
 
-              {/* COMPACT INPUT + BIG ADD / LESS + CLEAR BUTTONS */}
-              <div className="flex-1 min-w-[175px] bg-slate-900 border border-slate-700 rounded-lg p-1 flex items-stretch gap-1">
+          {/* SELECT MODE (LEFT) BESIDE ADD/SUB (RIGHT) — BELOW 55 TO 98 PRICES */}
+          <div className="flex gap-2 items-stretch">
+            {/* SELECT MODE */}
+            <div className="flex-1 bg-slate-900/60 border border-slate-700 rounded-lg p-2 flex flex-col">
+              <label className="text-[10px] text-slate-400 font-bold mb-1.5 flex items-center gap-1 uppercase tracking-wider">
+                <FaBoxOpen /> SELECT MODE
+              </label>
+              <div className="flex flex-wrap gap-1.5 content-start">
+                {getAvailableModes().map(m => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMode(m)}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all border shadow-sm ${
+                      mode === m
+                        ? 'bg-blue-600 text-white border-blue-400'
+                        : 'bg-slate-900 text-slate-400 border-slate-700 hover:bg-slate-700 hover:text-slate-200'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* STACKED ADD / SUB BOX */}
+            <div className="w-[140px] shrink-0 bg-slate-900 border border-slate-700 rounded-lg p-1.5 flex flex-col gap-1.5">
+              <div className="flex gap-1">
                 <input
                   type="number"
                   step="any"
                   placeholder="₹"
                   value={adjustmentInput}
                   onChange={(e) => setAdjustmentInput(e.target.value)}
-                  className="w-14 shrink-0 bg-slate-800 border border-slate-600 rounded px-1 py-1 text-sm font-bold text-slate-100 outline-none focus:border-blue-500 text-center"
+                  className="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded px-1.5 py-1 text-sm font-bold text-slate-100 outline-none focus:border-blue-500 text-center"
                 />
-                <button
-                  type="button"
-                  onClick={() => handleApplyAdjustment(1)}
-                  disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
-                  title="Add to Bill"
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-2.5 py-1.5 rounded text-sm font-bold flex items-center justify-center transition"
-                >
-                  <FaPlus size={13} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleApplyAdjustment(-1)}
-                  disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
-                  title="Less from Bill"
-                  className="flex-1 bg-rose-600 hover:bg-rose-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-2.5 py-1.5 rounded text-sm font-bold flex items-center justify-center transition"
-                >
-                  <FaMinus size={13} />
-                </button>
                 <button
                   type="button"
                   onClick={handleResetAdjustment}
                   disabled={!adjustmentInput && currentAdjustment === 0}
-                  title="Clear Add/Less"
-                  className="bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-slate-200 px-2 py-1.5 rounded text-[11px] font-bold flex items-center justify-center transition shrink-0"
+                  title="Clear Add/Sub"
+                  className="bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-slate-200 px-2 py-1 rounded text-[11px] font-bold transition shrink-0"
                 >
                   CLR
                 </button>
               </div>
-            </div>
-          </div>
 
-          <div>
-            <label className="text-[10px] text-slate-400 font-bold mb-1.5 flex items-center gap-1 uppercase tracking-wider">
-              <FaBoxOpen /> SELECT MODE
-            </label>
-            <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
-              {getAvailableModes().map(m => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setMode(m)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all border shadow-sm ${
-                    mode === m
-                      ? 'bg-blue-600 text-white border-blue-400'
-                      : 'bg-slate-900 text-slate-400 border-slate-700 hover:bg-slate-700 hover:text-slate-200'
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => handleApplyAdjustment(1)}
+                disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
+                className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white py-1.5 rounded text-xs font-bold flex items-center justify-center gap-1.5 transition"
+              >
+                <FaPlus size={12} /> ADD
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleApplyAdjustment(-1)}
+                disabled={!adjustmentInput || parseFloat(adjustmentInput) <= 0}
+                className="w-full bg-rose-600 hover:bg-rose-500 disabled:bg-slate-700 disabled:text-slate-500 text-white py-1.5 rounded text-xs font-bold flex items-center justify-center gap-1.5 transition"
+              >
+                <FaMinus size={12} /> SUB
+              </button>
             </div>
           </div>
         </div>
